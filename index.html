@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f766e">
+    <title>단어 퀴즈장</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=11">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">매일 5분 영어</p>
+          <h1>단어 퀴즈장</h1>
+        </div>
+        <div class="streak-box" aria-label="오늘 학습 현황">
+          <strong id="todayScore">0%</strong>
+          <span>오늘 정답률</span>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="화면 선택">
+        <button class="tab active" data-view="quizView" type="button">퀴즈</button>
+        <button class="tab" data-view="wordsView" type="button">단어장</button>
+        <button class="tab" data-view="photoView" type="button">사진등록</button>
+        <button class="tab" data-view="statsView" type="button">기록</button>
+      </nav>
+
+      <main>
+        <section id="quizView" class="view active" aria-labelledby="quizTitle">
+          <div class="quiz-layout">
+            <section class="panel quiz-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow" id="quizModeLabel">오늘 테스트</p>
+                  <h2 id="quizTitle">뜻을 고르세요</h2>
+                </div>
+                <button id="speakBtn" class="icon-btn" type="button" title="발음 듣기" aria-label="발음 듣기">▶</button>
+              </div>
+
+              <div class="question-card">
+                <div class="question-word" id="questionWord">apple</div>
+                <div class="question-sub" id="questionSub">4개 보기 중 맞는 뜻을 선택하세요.</div>
+              </div>
+
+              <div id="choices" class="choices" aria-live="polite"></div>
+
+              <div id="answerFeedback" class="feedback" aria-live="polite"></div>
+
+              <div class="quiz-length" aria-label="오늘 시험 문제 수 선택">
+                <span>문제 수</span>
+                <div class="length-options">
+                  <button class="length-btn" data-count="5" type="button">5</button>
+                  <button class="length-btn active" data-count="10" type="button">10</button>
+                  <button class="length-btn" data-count="15" type="button">15</button>
+                  <button class="length-btn" data-count="20" type="button">20</button>
+                </div>
+              </div>
+
+              <div class="quiz-actions">
+                <button id="nextBtn" class="primary-btn" type="button">다음 문제</button>
+                <button id="dailyBtn" class="secondary-btn" type="button">오늘 시험 시작</button>
+              </div>
+            </section>
+
+            <aside class="panel side-panel" aria-label="학습 요약">
+              <div class="metric-grid">
+                <div class="metric">
+                  <span>단어</span>
+                  <strong id="wordCount">0</strong>
+                </div>
+                <div class="metric">
+                  <span>오늘</span>
+                  <strong id="todayCount">0</strong>
+                </div>
+                <div class="metric">
+                  <span>연속</span>
+                  <strong id="streakCount">0일</strong>
+                </div>
+                <div class="metric">
+                  <span>복습</span>
+                  <strong id="reviewCount">0</strong>
+                </div>
+              </div>
+              <div class="mini-list">
+                <h3>자주 틀린 단어</h3>
+                <ul id="weakWords"></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="wordsView" class="view" aria-labelledby="wordsTitle">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">내 단어장</p>
+                <h2 id="wordsTitle">단어 추가와 관리</h2>
+              </div>
+              <div class="head-actions">
+                <button id="exportTxtBtn" class="secondary-btn compact" type="button">텍스트</button>
+                <button id="exportExcelBtn" class="secondary-btn compact" type="button">엑셀용 CSV</button>
+                <label class="secondary-btn compact file-label">
+                  가져오기
+                  <input id="importFile" type="file" accept=".csv,.tsv,.txt,.json,.xls,.html">
+                </label>
+              </div>
+            </div>
+            <p id="exportStatus" class="export-status" aria-live="polite"></p>
+
+            <form id="wordForm" class="word-form">
+              <label>
+                영어
+                <input id="englishInput" autocomplete="off" placeholder="apple" required>
+              </label>
+              <label>
+                뜻
+                <input id="meaningInput" autocomplete="off" placeholder="사과" required>
+              </label>
+              <label>
+                묶음
+                <input id="chapterInput" autocomplete="off" placeholder="기본">
+              </label>
+              <button class="primary-btn" type="submit">추가</button>
+            </form>
+
+            <div class="toolbar">
+              <input id="searchInput" class="search" placeholder="단어 또는 뜻 검색">
+              <select id="sortSelect" aria-label="정렬">
+                <option value="recent">최근 추가순</option>
+                <option value="weak">많이 틀린순</option>
+                <option value="alpha">알파벳순</option>
+              </select>
+            </div>
+
+            <div id="wordList" class="word-list"></div>
+          </div>
+        </section>
+
+        <section id="photoView" class="view" aria-labelledby="photoTitle">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">사진에서 단어 가져오기</p>
+                <h2 id="photoTitle">사진을 올리고 단어를 확인하세요</h2>
+              </div>
+            </div>
+
+            <div class="photo-grid">
+              <div class="drop-zone" id="dropZone">
+                <input id="photoInput" type="file" accept="image/*" capture="environment">
+                <div class="drop-content">
+                  <strong>사진 선택</strong>
+                  <span>책, 화면 캡처, 손글씨가 아닌 인쇄 글자에 잘 맞습니다.</span>
+                </div>
+              </div>
+              <div class="preview-box">
+                <img id="photoPreview" alt="선택한 사진 미리보기">
+                <p id="ocrStatus">사진을 선택하면 글자를 읽어옵니다.</p>
+              </div>
+            </div>
+
+            <label class="paste-label" for="ocrText">인식된 텍스트 또는 직접 붙여넣기</label>
+            <textarea id="ocrText" rows="8" placeholder="apple 사과&#10;peach 복숭아&#10;plum 자두"></textarea>
+
+            <div class="parse-actions">
+              <button id="parseTextBtn" class="primary-btn" type="button">단어 후보 만들기</button>
+              <button id="addParsedBtn" class="secondary-btn" type="button">후보 전체 추가</button>
+            </div>
+
+            <div id="parsedList" class="parsed-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="statsView" class="view" aria-labelledby="statsTitle">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">학습 기록</p>
+                <h2 id="statsTitle">매일 시험 결과</h2>
+              </div>
+              <button id="resetStatsBtn" class="danger-btn compact" type="button">기록 초기화</button>
+            </div>
+
+            <div class="stats-row">
+              <div class="metric large">
+                <span>전체 풀이</span>
+                <strong id="totalAttempts">0</strong>
+              </div>
+              <div class="metric large">
+                <span>전체 정답률</span>
+                <strong id="overallRate">0%</strong>
+              </div>
+              <div class="metric large">
+                <span>오늘 시험</span>
+                <strong id="dailyResult">아직</strong>
+              </div>
+            </div>
+
+            <div class="history">
+              <h3>최근 기록</h3>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="wordItemTemplate">
+      <article class="word-item">
+        <div>
+          <strong class="word-text"></strong>
+          <span class="meaning-text"></span>
+        </div>
+        <div class="word-meta"></div>
+        <button class="delete-btn" type="button" title="삭제" aria-label="삭제">×</button>
+      </article>
+    </template>
+
+    <script src="app.js?v=11"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "단어 퀴즈장",
+  "short_name": "단어퀴즈",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#0f766e",
+  "description": "사진과 직접 입력으로 단어장을 만들고 매일 객관식 시험을 보는 영어 단어 학습 앱",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

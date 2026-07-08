@@ -1,6 +1,6 @@
 const STORAGE_KEY = "wordQuizApp.v1";
 const TODAY_KEY = new Date().toISOString().slice(0, 10);
-const BUNDLED_WORDS_VERSION = "2026-07-07-excel-csv";
+const BUNDLED_WORDS_VERSION = "2026-07-08-pronunciation";
 
 const starterWords = [
   ["apple", "사과", "과일"],
@@ -32,6 +32,37 @@ const starterWords = [
   ["balance", "균형, 잔액, 저울", "사진"],
   ["depend", "의존하다", "사진"]
 ];
+
+const pronunciationGuide = {
+  apple: "/ˈæpəl/ · 애플",
+  banana: "/bəˈnænə/ · 버내너",
+  grape: "/ɡreɪp/ · 그레이프",
+  orange: "/ˈɔːrɪndʒ/ · 오렌지",
+  peach: "/piːtʃ/ · 피치",
+  pineapple: "/ˈpaɪnˌæpəl/ · 파인애플",
+  plum: "/plʌm/ · 플럼",
+  book: "/bʊk/ · 북",
+  family: "/ˈfæməli/ · 패밀리",
+  friend: "/frend/ · 프렌드",
+  important: "/ɪmˈpɔːrtənt/ · 임포턴트",
+  morning: "/ˈmɔːrnɪŋ/ · 모닝",
+  practice: "/ˈpræktɪs/ · 프랙티스",
+  remember: "/rɪˈmembər/ · 리멤버",
+  school: "/skuːl/ · 스쿨",
+  water: "/ˈwɔːtər/ · 워터",
+  due: "/duː/ · 듀",
+  examine: "/ɪɡˈzæmɪn/ · 이그재민",
+  investigate: "/ɪnˈvestɪɡeɪt/ · 인베스티게이트",
+  material: "/məˈtɪriəl/ · 머티리얼",
+  medical: "/ˈmedɪkəl/ · 메디컬",
+  research: "/rɪˈsɜːrtʃ/ · 리서치",
+  contain: "/kənˈteɪn/ · 컨테인",
+  involve: "/ɪnˈvɑːlv/ · 인볼브",
+  concentrate: "/ˈkɑːnsəntreɪt/ · 콘센트레이트",
+  disturb: "/dɪˈstɜːrb/ · 디스터브",
+  balance: "/ˈbæləns/ · 밸런스",
+  depend: "/dɪˈpend/ · 디펜드"
+};
 
 let state = loadState();
 let currentQuestion = null;
@@ -102,6 +133,7 @@ function loadState() {
       english,
       meaning,
       chapter,
+      pronunciation: getPronunciation(english),
       addedAt: now - index,
       attempts: 0,
       correct: 0,
@@ -129,10 +161,12 @@ function syncBundledStarterWords() {
   let changed = false;
   starterWords.forEach(([english, meaning, chapter], index) => {
     const existing = state.words.find((word) => word.english.toLowerCase() === english.toLowerCase());
+    const pronunciation = getPronunciation(english);
     if (existing) {
-      if (existing.meaning !== meaning || existing.chapter !== chapter) {
+      if (existing.meaning !== meaning || existing.chapter !== chapter || existing.pronunciation !== pronunciation) {
         existing.meaning = meaning;
         existing.chapter = chapter;
+        existing.pronunciation = pronunciation;
         changed = true;
       }
       return;
@@ -143,6 +177,7 @@ function syncBundledStarterWords() {
       english,
       meaning,
       chapter,
+      pronunciation,
       addedAt: now - index,
       attempts: 0,
       correct: 0,
@@ -154,6 +189,14 @@ function syncBundledStarterWords() {
 
   state.settings.bundledWordsVersion = BUNDLED_WORDS_VERSION;
   if (changed) saveState();
+}
+
+function getPronunciation(english) {
+  return pronunciationGuide[normalize(english).toLowerCase()] || "";
+}
+
+function questionPronunciation(word) {
+  return word.pronunciation || getPronunciation(word.english) || "▶ 버튼으로 발음을 들어보세요";
 }
 
 function normalize(value) {
@@ -292,11 +335,13 @@ function addWord(english, meaning, chapter = "기본") {
   meaning = normalize(meaning);
   chapter = normalize(chapter) || "기본";
   if (!english || !meaning) return false;
+  const pronunciation = getPronunciation(english);
 
   const existing = state.words.find((word) => word.english.toLowerCase() === english.toLowerCase());
   if (existing) {
     existing.meaning = meaning;
     existing.chapter = chapter;
+    if (pronunciation) existing.pronunciation = pronunciation;
     existing.addedAt = Date.now();
   } else {
     state.words.push({
@@ -304,6 +349,7 @@ function addWord(english, meaning, chapter = "기본") {
       english,
       meaning,
       chapter,
+      pronunciation,
       addedAt: Date.now(),
       attempts: 0,
       correct: 0,
@@ -351,7 +397,7 @@ function makeQuestion(word = null) {
 
   el.quizModeLabel.textContent = dailySession ? `오늘 시험 ${dailySession.index + 1}/${dailySession.queue.length}` : "복습 퀴즈";
   el.questionWord.textContent = source.english;
-  el.questionSub.textContent = source.chapter ? `${source.chapter} 묶음` : "뜻을 고르세요.";
+  el.questionSub.textContent = questionPronunciation(source);
   el.choices.innerHTML = "";
 
   choices.forEach((choice, index) => {
